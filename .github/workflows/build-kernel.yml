@@ -7,10 +7,13 @@ on:
     # by `config`, or via workflow_call.
     inputs:
       config:
-        description: "Config file to build (path, relative to the repo root)"
+        description: "Config file to build"
         required: false
         default: "config.env"
-        type: string
+        type: choice
+        options:
+          - config.env
+          - config/chiron.env
       ksu_variant:
         description: "KernelSU variant"
         required: false
