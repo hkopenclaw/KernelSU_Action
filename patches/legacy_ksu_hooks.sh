@@ -132,7 +132,7 @@ extern int ksu_handle_stat(int *dfd, const char __user **filename_user, int *fla
 extern bool ksu_input_hook __read_mostly;\
 extern int ksu_handle_input_handle_event(unsigned int *type, unsigned int *code, int *value);\
 #endif' drivers/input/input.c
-        _sed_i '/int disposition = input_get_disposition(dev, type, code, &value);/a\
+        _sed_i '/disposition = input_get_disposition(dev, type, code, &value);/a\
 	#ifdef CONFIG_KSU\
 	if (unlikely(ksu_input_hook))\
 		ksu_handle_input_handle_event(&type, &code, &value);\
