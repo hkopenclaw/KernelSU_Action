@@ -20,6 +20,7 @@ patch_files=(
     fs/read_write.c
     fs/stat.c
     drivers/input/input.c
+    kernel/reboot.c
 )
 
 for i in "${patch_files[@]}"; do
@@ -136,6 +137,20 @@ extern int ksu_handle_input_handle_event(unsigned int *type, unsigned int *code,
 	if (unlikely(ksu_input_hook))\
 		ksu_handle_input_handle_event(&type, &code, &value);\
 	#endif' drivers/input/input.c
+        ;;
+
+    # kernel/reboot.c changes (KernelSU-Next legacy manual hook gate:
+    # its Kbuild stops the build unless ksu_handle_sys_reboot exists here)
+    ## reboot.c
+    kernel/reboot.c)
+        _sed_i '/SYSCALL_DEFINE4(reboot, int, magic1, int, magic2, unsigned int, cmd,/i\
+#ifdef CONFIG_KSU_MANUAL_HOOK\
+extern int ksu_handle_sys_reboot(int magic1, int magic2, unsigned int cmd, void __user **arg);\
+#endif' kernel/reboot.c
+        _sed_i '/char buffer\[256\];/a\
+#ifdef CONFIG_KSU_MANUAL_HOOK\
+	ksu_handle_sys_reboot(magic1, magic2, cmd, &arg);\
+#endif' kernel/reboot.c
         ;;
     esac
 
