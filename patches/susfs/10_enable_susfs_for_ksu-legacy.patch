@@ -225,8 +225,18 @@ diff -ruN legacy-all/kernel/feature/kernel_umount.c legacy-work/kernel/feature/k
  
  static bool ksu_kernel_umount_enabled = true;
  
-@@ -97,6 +101,9 @@
+@@ -95,8 +99,19 @@
+     ksu_umount_mnt(mnt, &path, flags);
+ }
  
++#ifdef CONFIG_KSU_SUSFS
++/* fs/susfs.c (50 patch) calls this name; legacy try_umount is static. */
++void ksu_try_umount(const char *mnt, int flags)
++{
++	try_umount(mnt, flags);
++}
++#endif
++
  struct umount_tw {
  	struct callback_head cb;
 +#ifdef CONFIG_KSU_SUSFS_TRY_UMOUNT
@@ -235,7 +245,7 @@ diff -ruN legacy-all/kernel/feature/kernel_umount.c legacy-work/kernel/feature/k
  };
  
  static void umount_tw_func(struct callback_head *cb)
-@@ -104,6 +111,10 @@
+@@ -104,6 +119,10 @@
  	struct umount_tw *tw = container_of(cb, struct umount_tw, cb);
  	const struct cred *saved = override_creds(ksu_cred);
  
@@ -246,7 +256,7 @@ diff -ruN legacy-all/kernel/feature/kernel_umount.c legacy-work/kernel/feature/k
      struct mount_entry *entry;
      down_read(&mount_list_lock);
      list_for_each_entry(entry, &mount_list, list) {
-@@ -117,6 +128,21 @@
+@@ -117,6 +136,21 @@
  	kfree(tw);
  }
  
@@ -268,7 +278,7 @@ diff -ruN legacy-all/kernel/feature/kernel_umount.c legacy-work/kernel/feature/k
  int ksu_handle_umount(uid_t old_uid, uid_t new_uid)
  {
  	struct umount_tw *tw;
-@@ -141,6 +167,12 @@
+@@ -141,6 +175,12 @@
  	// 4. Webview zygote forked from zygote: zygote -> webview_zygote
  	// 5. Isolated process forked from app zygote: appuid -> isolated_process (already handled by 3)
  	// 6. Isolated process forked from webview zygote (already handled by 4)
@@ -281,7 +291,7 @@ diff -ruN legacy-all/kernel/feature/kernel_umount.c legacy-work/kernel/feature/k
  	if (!is_appuid(new_uid) && new_uid != WEBVIEW_ZYGOTE_UID && !is_isolated_process(new_uid)) {
  		return 0;
  	}
-@@ -159,6 +191,9 @@
+@@ -159,6 +199,9 @@
  		return 0;
  	}
  	// umount the target mnt
@@ -291,7 +301,7 @@ diff -ruN legacy-all/kernel/feature/kernel_umount.c legacy-work/kernel/feature/k
  	pr_info("handle umount for uid: %d, pid: %d\n", new_uid, current->pid);
  
  	tw = kzalloc(sizeof(*tw), GFP_ATOMIC);
-@@ -166,6 +201,9 @@
+@@ -166,6 +209,9 @@
  		return 0;
  
  	tw->cb.func = umount_tw_func;
@@ -871,7 +881,7 @@ diff -ruN legacy-all/kernel/supercall/dispatch.c legacy-work/kernel/supercall/di
  static int do_grant_root(void __user *arg)
  {
      int ret;
-@@ -123,6 +475,9 @@
+@@ -123,6 +476,9 @@
  				pr_info("post-fs-data skipped (late load)\n");
  			} else {
  				pr_info("post-fs-data triggered\n");
