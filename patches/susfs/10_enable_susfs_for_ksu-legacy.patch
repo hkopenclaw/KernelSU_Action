@@ -1,6 +1,6 @@
 diff -ruN legacy-all/kernel/Kbuild legacy-work/kernel/Kbuild
---- a/kernel/Kbuild	2026-12-17 12:29:36.424106824 +0000
-+++ b/kernel/Kbuild	2026-12-17 12:31:34.775862365 +0000
+--- a/kernel/Kbuild
++++ b/kernel/Kbuild
 @@ -55,6 +55,14 @@
  endif
  endif
@@ -17,8 +17,8 @@ diff -ruN legacy-all/kernel/Kbuild legacy-work/kernel/Kbuild
  ccflags-y += -I$(objtree)/security/selinux -include $(srctree)/include/uapi/asm-generic/errno.h
  
 diff -ruN legacy-all/kernel/Kconfig legacy-work/kernel/Kconfig
---- a/kernel/Kconfig	2026-12-17 12:29:36.667226014 +0000
-+++ b/kernel/Kconfig	2026-12-17 12:30:52.573213551 +0000
+--- a/kernel/Kconfig
++++ b/kernel/Kconfig
 @@ -72,4 +72,136 @@
  
  endchoice
@@ -157,13 +157,14 @@ diff -ruN legacy-all/kernel/Kconfig legacy-work/kernel/Kconfig
 +
  endmenu
 diff -ruN legacy-all/kernel/compat/kernel_compat.c legacy-work/kernel/compat/kernel_compat.c
---- a/kernel/compat/kernel_compat.c	2026-12-17 12:29:37.766106876 +0000
-+++ b/kernel/compat/kernel_compat.c	2026-12-17 12:30:52.580109099 +0000
-@@ -172,3 +172,12 @@
+--- a/kernel/compat/kernel_compat.c
++++ b/kernel/compat/kernel_compat.c
+@@ -172,3 +172,13 @@
  	return newp;
  }
  #endif
 +
++#undef ksu_access_ok
 +int ksu_access_ok(const void *addr, unsigned long size)
 +{
 +#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 0, 0)
@@ -173,9 +174,9 @@ diff -ruN legacy-all/kernel/compat/kernel_compat.c legacy-work/kernel/compat/ker
 +#endif
 +}
 diff -ruN legacy-all/kernel/compat/kernel_compat.h legacy-work/kernel/compat/kernel_compat.h
---- a/kernel/compat/kernel_compat.h	2026-12-17 12:29:38.165508635 +0000
-+++ b/kernel/compat/kernel_compat.h	2026-12-17 12:30:52.573685940 +0000
-@@ -137,3 +137,9 @@
+--- a/kernel/compat/kernel_compat.h
++++ b/kernel/compat/kernel_compat.h
+@@ -137,3 +137,10 @@
  #endif
  
  #endif // #ifndef __KSU_H_KERNEL_COMPAT
@@ -184,10 +185,11 @@ diff -ruN legacy-all/kernel/compat/kernel_compat.h legacy-work/kernel/compat/ker
 +#define KSU_INIT_USERNS init_user_ns
 +#endif
 +
++#undef ksu_access_ok
 +extern int ksu_access_ok(const void *addr, unsigned long size);
 diff -ruN legacy-all/kernel/core/init.c legacy-work/kernel/core/init.c
---- a/kernel/core/init.c	2026-12-17 12:29:38.577106908 +0000
-+++ b/kernel/core/init.c	2026-12-17 12:31:04.919429965 +0000
+--- a/kernel/core/init.c
++++ b/kernel/core/init.c
 @@ -24,6 +24,9 @@
  #include "feature/selinux_hide.h"
  #include "feature/shell_su_adb_only.h"
@@ -210,8 +212,8 @@ diff -ruN legacy-all/kernel/core/init.c legacy-work/kernel/core/init.c
      if (!ksu_cred) {
          pr_err("prepare cred failed!\n");
 diff -ruN legacy-all/kernel/feature/kernel_umount.c legacy-work/kernel/feature/kernel_umount.c
---- a/kernel/feature/kernel_umount.c	2026-12-17 12:29:40.059106965 +0000
-+++ b/kernel/feature/kernel_umount.c	2026-12-17 12:31:41.076214357 +0000
+--- a/kernel/feature/kernel_umount.c
++++ b/kernel/feature/kernel_umount.c
 @@ -21,6 +21,10 @@
  #include "runtime/ksud_boot.h"
  #include "ksu.h"
@@ -300,8 +302,8 @@ diff -ruN legacy-all/kernel/feature/kernel_umount.c legacy-work/kernel/feature/k
  	int err = task_work_add(current, &tw->cb, TWA_RESUME);
  	if (err) {
 diff -ruN legacy-all/kernel/hook/lsm_hooks.c legacy-work/kernel/hook/lsm_hooks.c
---- a/kernel/hook/lsm_hooks.c	2026-12-17 12:29:44.434107135 +0000
-+++ b/kernel/hook/lsm_hooks.c	2026-12-17 12:31:24.602604231 +0000
+--- a/kernel/hook/lsm_hooks.c
++++ b/kernel/hook/lsm_hooks.c
 @@ -125,6 +125,17 @@
  	return 0;
  }
@@ -333,8 +335,8 @@ diff -ruN legacy-all/kernel/hook/lsm_hooks.c legacy-work/kernel/hook/lsm_hooks.c
  
  #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 8, 0)
 diff -ruN legacy-all/kernel/hook/setuid_hook.c legacy-work/kernel/hook/setuid_hook.c
---- a/kernel/hook/setuid_hook.c	2026-12-17 12:29:45.673295652 +0000
-+++ b/kernel/hook/setuid_hook.c	2026-12-17 12:31:32.896963080 +0000
+--- a/kernel/hook/setuid_hook.c
++++ b/kernel/hook/setuid_hook.c
 @@ -25,6 +25,9 @@
  #include "hook/hook_manager.h"
  #include "feature/kernel_umount.h"
@@ -361,8 +363,8 @@ diff -ruN legacy-all/kernel/hook/setuid_hook.c legacy-work/kernel/hook/setuid_ho
  
      // Handle kernel umount
 diff -ruN legacy-all/kernel/manager/apk_sign.c legacy-work/kernel/manager/apk_sign.c
---- a/kernel/manager/apk_sign.c	2026-12-17 12:29:53.821107500 +0000
-+++ b/kernel/manager/apk_sign.c	2026-12-17 12:31:04.919844747 +0000
+--- a/kernel/manager/apk_sign.c
++++ b/kernel/manager/apk_sign.c
 @@ -367,5 +367,13 @@
  
  bool is_manager_apk(char *path)
@@ -378,8 +380,8 @@ diff -ruN legacy-all/kernel/manager/apk_sign.c legacy-work/kernel/manager/apk_si
 +#endif
  }
 diff -ruN legacy-all/kernel/selinux/rules.c legacy-work/kernel/selinux/rules.c
---- a/kernel/selinux/rules.c	2026-12-17 12:30:02.431107834 +0000
-+++ b/kernel/selinux/rules.c	2026-12-17 12:31:00.478110087 +0000
+--- a/kernel/selinux/rules.c
++++ b/kernel/selinux/rules.c
 @@ -152,6 +152,10 @@
      ksu_allow(db, "init", KERNEL_SU_DOMAIN, ALL, ALL);
      // we need to umount modules in zygote
@@ -392,8 +394,8 @@ diff -ruN legacy-all/kernel/selinux/rules.c legacy-work/kernel/selinux/rules.c
      // copied from Magisk rules
      // suRights
 diff -ruN legacy-all/kernel/selinux/selinux.c legacy-work/kernel/selinux/selinux.c
---- a/kernel/selinux/selinux.c	2026-12-17 12:30:02.669107843 +0000
-+++ b/kernel/selinux/selinux.c	2026-12-17 12:31:00.477788519 +0000
+--- a/kernel/selinux/selinux.c
++++ b/kernel/selinux/selinux.c
 @@ -208,6 +208,11 @@
      } else {
          pr_info("Cached ksu_file SID: %u\n", ksu_file_sid);
@@ -484,8 +486,8 @@ diff -ruN legacy-all/kernel/selinux/selinux.c legacy-work/kernel/selinux/selinux
 +}
 +#endif
 diff -ruN legacy-all/kernel/selinux/selinux.h legacy-work/kernel/selinux/selinux.h
---- a/kernel/selinux/selinux.h	2026-12-17 12:30:03.036556401 +0000
-+++ b/kernel/selinux/selinux.h	2026-12-17 12:30:52.580464983 +0000
+--- a/kernel/selinux/selinux.h
++++ b/kernel/selinux/selinux.h
 @@ -67,4 +67,19 @@
  
  extern u32 ksu_file_sid;
@@ -507,8 +509,8 @@ diff -ruN legacy-all/kernel/selinux/selinux.h legacy-work/kernel/selinux/selinux
 +
  #endif
 diff -ruN legacy-all/kernel/supercall/dispatch.c legacy-work/kernel/supercall/dispatch.c
---- a/kernel/supercall/dispatch.c	2026-12-17 12:30:05.918107969 +0000
-+++ b/kernel/supercall/dispatch.c	2026-12-17 12:31:21.669648659 +0000
+--- a/kernel/supercall/dispatch.c
++++ b/kernel/supercall/dispatch.c
 @@ -28,6 +28,358 @@
  #include "infra/symbol_resolver.h"
  #include "preinit/preinit.h"
