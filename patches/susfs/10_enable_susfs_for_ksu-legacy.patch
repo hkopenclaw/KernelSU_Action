@@ -175,10 +175,14 @@ diff -ruN legacy-all/kernel/compat/kernel_compat.c legacy-work/kernel/compat/ker
 diff -ruN legacy-all/kernel/compat/kernel_compat.h legacy-work/kernel/compat/kernel_compat.h
 --- a/kernel/compat/kernel_compat.h	2026-12-17 12:29:38.165508635 +0000
 +++ b/kernel/compat/kernel_compat.h	2026-12-17 12:30:52.573685940 +0000
-@@ -137,3 +137,5 @@
+@@ -137,3 +137,9 @@
  #endif
  
  #endif // #ifndef __KSU_H_KERNEL_COMPAT
++
++#ifndef KSU_INIT_USERNS
++#define KSU_INIT_USERNS init_user_ns
++#endif
 +
 +extern int ksu_access_ok(const void *addr, unsigned long size);
 diff -ruN legacy-all/kernel/core/init.c legacy-work/kernel/core/init.c
