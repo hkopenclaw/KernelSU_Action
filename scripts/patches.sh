@@ -72,6 +72,11 @@ susfs_apply() {
 
 	# 2. Patch the kernel itself.
 	local kernel_patch="${kp}/50_add_susfs_in_${branch}.patch"
+	# Local override: sm8250-adapted 50 patch (6 hunks fixed for this tree)
+	if [ -f "${REPO_ROOT}/patches/susfs/50_add_susfs_in_kernel-4.19-sm8250.patch" ]; then
+		kernel_patch="${REPO_ROOT}/patches/susfs/50_add_susfs_in_kernel-4.19-sm8250.patch"
+		info "using local SUSFS kernel patch override"
+	fi
 	[ -f "$kernel_patch" ] || {
 		# Fall back to whatever 50_* patch the branch actually ships.
 		kernel_patch=$(find "$kp" -maxdepth 1 -name '50_add_susfs_in_*.patch' | head -n1)
@@ -89,6 +94,11 @@ susfs_apply() {
 	#    declares CONFIG_KSU_SUSFS itself; applying the patch on top conflicts.
 	local ksu_dir="${KERNEL_DIR}/${KSU_DIR:-KernelSU}"
 	local ksu_patch="${kp}/KernelSU/10_enable_susfs_for_ksu.patch"
+	# Local override: 10 patch ported to KernelSU-Next legacy modular layout
+	if [ -f "${REPO_ROOT}/patches/susfs/10_enable_susfs_for_ksu-legacy.patch" ]; then
+		ksu_patch="${REPO_ROOT}/patches/susfs/10_enable_susfs_for_ksu-legacy.patch"
+		info "using local SUSFS KernelSU-side patch override (legacy port)"
+	fi
 
 	if susfs_is_bundled; then
 		info "${KSU_NAME:-the selected variant} already bundles SUSFS at ref '${KSU_REF_RESOLVED:-}'; skipping 10_enable_susfs_for_ksu.patch"
@@ -206,8 +216,11 @@ PY
 		case "$s" in
 			# sus_su is the legacy in-kernel su backend, superseded by the
 			# manager; overlayfs hiding conflicts with magic mount. Both are
-			# off in the reference builds.
-			KSU_SUSFS_SUS_SU | KSU_SUSFS_SUS_OVERLAYFS)
+			# off in the reference builds. HAS_MAGIC_MOUNT must stay off too:
+			# KernelSU-Next legacy mounts via metamodule, not magic mount,
+			# and this auto-enable loop would otherwise defeat its
+			# deliberate Kconfig default n.
+			KSU_SUSFS_SUS_SU | KSU_SUSFS_SUS_OVERLAYFS | KSU_SUSFS_HAS_MAGIC_MOUNT)
 				kconf_disable "$defconfig" "CONFIG_${s}" ;;
 			KSU_SUSFS_ENABLE_LOG)
 				if is_true "${SUSFS_DISABLE_LOG:-false}"; then
