@@ -511,7 +511,7 @@ diff -ruN legacy-all/kernel/selinux/selinux.h legacy-work/kernel/selinux/selinux
 diff -ruN legacy-all/kernel/supercall/dispatch.c legacy-work/kernel/supercall/dispatch.c
 --- a/kernel/supercall/dispatch.c
 +++ b/kernel/supercall/dispatch.c
-@@ -28,6 +28,358 @@
+@@ -28,6 +28,359 @@
  #include "infra/symbol_resolver.h"
  #include "preinit/preinit.h"
  
@@ -863,6 +863,7 @@ diff -ruN legacy-all/kernel/supercall/dispatch.c legacy-work/kernel/supercall/di
 +				pr_info("susfs: copy_to_user() failed\n");
 +			return 0;
 +		}
++	}
 +	return -ENOSYS;
 +}
 +#endif
