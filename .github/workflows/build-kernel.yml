@@ -324,11 +324,20 @@ jobs:
           path: artifacts
           merge-multiple: false
 
+      - name: Download AnyKernel3 zip
+        uses: actions/download-artifact@v8
+        with:
+          pattern: AnyKernel3*.zip
+          path: artifacts-direct
+          merge-multiple: true
+          skip-decompress: true
+
       - name: Package release assets
         run: |
           mkdir -p release
           shopt -s nullglob
-          cp artifacts/AnyKernel3*.zip release/
+          ls -la artifacts-direct/
+          cp artifacts-direct/AnyKernel3*.zip release/
           for f in artifacts/*/Image* artifacts/*/zImage* artifacts/*/bzImage artifacts/*/vmlinux artifacts/*/boot.img artifacts/*/dtbo.img artifacts/meta-*/SHA256SUMS artifacts/meta-*/build-manifest.json artifacts/meta-*/defconfig.diff; do
             [ -f "$f" ] && cp "$f" release/
           done
