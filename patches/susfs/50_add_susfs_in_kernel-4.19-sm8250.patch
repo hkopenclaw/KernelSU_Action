@@ -1,6 +1,6 @@
 diff -ruN orig-tree/fs/Makefile tree/fs/Makefile
---- a/fs/Makefile	2026-12-17 20:14:26.123071495 +0800
-+++ b/fs/Makefile	2026-12-17 20:14:26.261809993 +0800
+--- a/fs/Makefile
++++ b/fs/Makefile
 @@ -15,6 +15,8 @@
  		stack.o fs_struct.o statfs.o fs_pin.o nsfs.o \
  		fs_context.o fs_parser.o
@@ -11,8 +11,8 @@ diff -ruN orig-tree/fs/Makefile tree/fs/Makefile
  obj-y +=	buffer.o block_dev.o direct-io.o mpage.o
  else
 diff -ruN orig-tree/fs/dcache.c tree/fs/dcache.c
---- a/fs/dcache.c	2026-12-17 20:14:26.132071496 +0800
-+++ b/fs/dcache.c	2026-12-17 20:14:26.262203604 +0800
+--- a/fs/dcache.c
++++ b/fs/dcache.c
 @@ -31,6 +31,9 @@
  #include <linux/bit_spinlock.h>
  #include <linux/rculist_bl.h>
@@ -49,8 +49,8 @@ diff -ruN orig-tree/fs/dcache.c tree/fs/dcache.c
  		if (dentry->d_parent != parent)
  			goto next;
 diff -ruN orig-tree/fs/namei.c tree/fs/namei.c
---- a/fs/namei.c	2026-12-17 20:14:26.148071496 +0800
-+++ b/fs/namei.c	2026-12-17 20:14:26.263071501 +0800
+--- a/fs/namei.c
++++ b/fs/namei.c
 @@ -40,6 +40,9 @@
  #include <linux/init_task.h>
  #include <linux/uaccess.h>
@@ -309,8 +309,8 @@ diff -ruN orig-tree/fs/namei.c tree/fs/namei.c
  	return filp;
  }
 diff -ruN orig-tree/fs/namespace.c tree/fs/namespace.c
---- a/fs/namespace.c	2026-12-17 20:14:26.153071496 +0800
-+++ b/fs/namespace.c	2026-12-17 20:14:33.017006353 +0800
+--- a/fs/namespace.c
++++ b/fs/namespace.c
 @@ -27,10 +27,37 @@
  #include <linux/task_work.h>
  #include <linux/sched/task.h>
@@ -697,8 +697,8 @@ diff -ruN orig-tree/fs/namespace.c tree/fs/namespace.c
 +}
 +#endif
 diff -ruN orig-tree/fs/notify/fdinfo.c tree/fs/notify/fdinfo.c
---- a/fs/notify/fdinfo.c	2026-12-17 20:14:26.159071497 +0800
-+++ b/fs/notify/fdinfo.c	2026-12-17 20:14:26.265226490 +0800
+--- a/fs/notify/fdinfo.c
++++ b/fs/notify/fdinfo.c
 @@ -13,6 +13,9 @@
  #include <linux/seq_file.h>
  #include <linux/proc_fs.h>
@@ -787,8 +787,8 @@ diff -ruN orig-tree/fs/notify/fdinfo.c tree/fs/notify/fdinfo.c
  			   inode_mark->wd, inode->i_ino, inode->i_sb->s_dev,
  			   inotify_mark_user_mask(mark));
 diff -ruN orig-tree/fs/overlayfs/inode.c tree/fs/overlayfs/inode.c
---- a/fs/overlayfs/inode.c	2026-12-17 20:14:26.164071497 +0800
-+++ b/fs/overlayfs/inode.c	2026-12-17 20:14:26.265501303 +0800
+--- a/fs/overlayfs/inode.c
++++ b/fs/overlayfs/inode.c
 @@ -156,6 +156,15 @@
  
  	metacopy_blocks = ovl_is_metacopy_dentry(dentry);
@@ -806,8 +806,8 @@ diff -ruN orig-tree/fs/overlayfs/inode.c tree/fs/overlayfs/inode.c
  	old_cred = ovl_override_creds(dentry->d_sb);
  	err = vfs_getattr(&realpath, stat, request_mask, flags);
 diff -ruN orig-tree/fs/overlayfs/readdir.c tree/fs/overlayfs/readdir.c
---- a/fs/overlayfs/readdir.c	2026-12-17 20:14:26.173071497 +0800
-+++ b/fs/overlayfs/readdir.c	2026-12-17 20:14:26.265727382 +0800
+--- a/fs/overlayfs/readdir.c
++++ b/fs/overlayfs/readdir.c
 @@ -895,7 +895,19 @@
  	if (!od)
  		return -ENOMEM;
@@ -829,8 +829,8 @@ diff -ruN orig-tree/fs/overlayfs/readdir.c tree/fs/overlayfs/readdir.c
  	if (IS_ERR(realfile)) {
  		kfree(od);
 diff -ruN orig-tree/fs/overlayfs/super.c tree/fs/overlayfs/super.c
---- a/fs/overlayfs/super.c	2026-12-17 20:14:26.187071498 +0800
-+++ b/fs/overlayfs/super.c	2026-12-17 20:14:26.266048033 +0800
+--- a/fs/overlayfs/super.c
++++ b/fs/overlayfs/super.c
 @@ -307,6 +307,18 @@
  	struct path path;
  	int err;
@@ -851,8 +851,8 @@ diff -ruN orig-tree/fs/overlayfs/super.c tree/fs/overlayfs/super.c
  
  	err = vfs_statfs(&path, buf);
 diff -ruN orig-tree/fs/proc/cmdline.c tree/fs/proc/cmdline.c
---- a/fs/proc/cmdline.c	2026-12-17 20:14:26.187852304 +0800
-+++ b/fs/proc/cmdline.c	2026-12-17 20:14:26.266299570 +0800
+--- a/fs/proc/cmdline.c
++++ b/fs/proc/cmdline.c
 @@ -4,8 +4,18 @@
  #include <linux/proc_fs.h>
  #include <linux/seq_file.h>
@@ -873,8 +873,8 @@ diff -ruN orig-tree/fs/proc/cmdline.c tree/fs/proc/cmdline.c
  	seq_putc(m, '\n');
  	return 0;
 diff -ruN orig-tree/fs/proc/fd.c tree/fs/proc/fd.c
---- a/fs/proc/fd.c	2026-12-17 20:14:26.196071498 +0800
-+++ b/fs/proc/fd.c	2026-12-17 20:14:26.266485890 +0800
+--- a/fs/proc/fd.c
++++ b/fs/proc/fd.c
 @@ -12,6 +12,9 @@
  #include <linux/fs.h>
  
@@ -917,8 +917,8 @@ diff -ruN orig-tree/fs/proc/fd.c tree/fs/proc/fd.c
  	show_fd_locks(m, file, files);
  	if (seq_has_overflowed(m))
 diff -ruN orig-tree/fs/proc/task_mmu.c tree/fs/proc/task_mmu.c
---- a/fs/proc/task_mmu.c	2026-12-17 20:14:26.204071498 +0800
-+++ b/fs/proc/task_mmu.c	2026-12-17 20:14:33.018257641 +0800
+--- a/fs/proc/task_mmu.c
++++ b/fs/proc/task_mmu.c
 @@ -21,6 +21,9 @@
  #include <linux/pkeys.h>
  #include <linux/mm_inline.h>
@@ -959,8 +959,8 @@ diff -ruN orig-tree/fs/proc/task_mmu.c tree/fs/proc/task_mmu.c
  	}
  
 diff -ruN orig-tree/fs/proc_namespace.c tree/fs/proc_namespace.c
---- a/fs/proc_namespace.c	2026-12-17 20:14:26.213071499 +0800
-+++ b/fs/proc_namespace.c	2026-12-17 20:14:26.267404549 +0800
+--- a/fs/proc_namespace.c
++++ b/fs/proc_namespace.c
 @@ -12,6 +12,9 @@
  #include <linux/security.h>
  #include <linux/fs_struct.h>
@@ -1008,8 +1008,8 @@ diff -ruN orig-tree/fs/proc_namespace.c tree/fs/proc_namespace.c
  	if (sb->s_op->show_devname) {
  		seq_puts(m, "device ");
 diff -ruN orig-tree/fs/readdir.c tree/fs/readdir.c
---- a/fs/readdir.c	2026-12-17 20:14:26.219071499 +0800
-+++ b/fs/readdir.c	2026-12-17 20:14:26.267588254 +0800
+--- a/fs/readdir.c
++++ b/fs/readdir.c
 @@ -20,9 +20,15 @@
  #include <linux/syscalls.h>
  #include <linux/unistd.h>
@@ -1075,8 +1075,8 @@ diff -ruN orig-tree/fs/readdir.c tree/fs/readdir.c
  	if (sizeof(d_ino) < sizeof(ino) && d_ino != ino) {
  		buf->error = -EOVERFLOW;
 diff -ruN orig-tree/fs/stat.c tree/fs/stat.c
---- a/fs/stat.c	2026-12-17 20:14:26.224071499 +0800
-+++ b/fs/stat.c	2026-12-17 20:14:26.267867924 +0800
+--- a/fs/stat.c
++++ b/fs/stat.c
 @@ -17,10 +17,17 @@
  #include <linux/syscalls.h>
  #include <linux/pagemap.h>
@@ -1114,8 +1114,8 @@ diff -ruN orig-tree/fs/stat.c tree/fs/stat.c
  	stat->ino = inode->i_ino;
  	stat->mode = inode->i_mode;
 diff -ruN orig-tree/fs/statfs.c tree/fs/statfs.c
---- a/fs/statfs.c	2026-12-17 20:14:26.228071499 +0800
-+++ b/fs/statfs.c	2026-12-17 20:14:26.268093813 +0800
+--- a/fs/statfs.c
++++ b/fs/statfs.c
 @@ -9,6 +9,10 @@
  #include <linux/security.h>
  #include <linux/uaccess.h>
@@ -1200,8 +1200,8 @@ diff -ruN orig-tree/fs/statfs.c tree/fs/statfs.c
  	drop_super(s);
  	return err;
 diff -ruN orig-tree/include/linux/mount.h tree/include/linux/mount.h
---- a/include/linux/mount.h	2026-12-17 20:14:26.229341367 +0800
-+++ b/include/linux/mount.h	2026-12-17 20:14:33.018912774 +0800
+--- a/include/linux/mount.h
++++ b/include/linux/mount.h
 @@ -74,7 +74,11 @@
  	ANDROID_KABI_RESERVE(1);
  	ANDROID_KABI_RESERVE(2);
@@ -1215,8 +1215,8 @@ diff -ruN orig-tree/include/linux/mount.h tree/include/linux/mount.h
  
  struct file; /* forward dec */
 diff -ruN orig-tree/include/linux/sched.h tree/include/linux/sched.h
---- a/include/linux/sched.h	2026-12-17 20:14:26.239071500 +0800
-+++ b/include/linux/sched.h	2026-12-17 20:14:26.268838010 +0800
+--- a/include/linux/sched.h
++++ b/include/linux/sched.h
 @@ -1517,8 +1517,15 @@
  	ANDROID_KABI_RESERVE(3);
  	ANDROID_KABI_RESERVE(4);
@@ -1257,8 +1257,8 @@ diff -ruN orig-tree/include/linux/sched.h tree/include/linux/sched.h
  
  	/* CPU-specific state of this task: */
 diff -ruN orig-tree/kernel/kallsyms.c tree/kernel/kallsyms.c
---- a/kernel/kallsyms.c	2026-12-17 20:14:26.247071500 +0800
-+++ b/kernel/kallsyms.c	2026-12-17 20:14:26.269262657 +0800
+--- a/kernel/kallsyms.c
++++ b/kernel/kallsyms.c
 @@ -656,8 +656,18 @@
  		seq_printf(m, "%px %c %s\t[%s]\n", value,
  			   type, iter->name, iter->module_name);
@@ -1279,8 +1279,8 @@ diff -ruN orig-tree/kernel/kallsyms.c tree/kernel/kallsyms.c
  }
  
 diff -ruN orig-tree/kernel/sys.c tree/kernel/sys.c
---- a/kernel/sys.c	2026-12-17 20:14:26.257071501 +0800
-+++ b/kernel/sys.c	2026-12-17 20:14:26.269588136 +0800
+--- a/kernel/sys.c
++++ b/kernel/sys.c
 @@ -1240,12 +1240,18 @@
  	return ret;
  }
