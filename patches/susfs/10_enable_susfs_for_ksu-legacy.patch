@@ -601,7 +601,7 @@ diff -ruN legacy-all/kernel/supercall/dispatch.c legacy-work/kernel/supercall/di
 +{
 +	if (option != 0xDEADBEEF)
 +		return -ENOSYS;
-+	if (current_uid().val == 0) {
++	if (current_uid().val == 0 || is_manager()) {
 +#ifdef CONFIG_KSU_SUSFS_SUS_PATH
 +		if (arg2 == CMD_SUSFS_ADD_SUS_PATH) {
 +			int error = 0;
