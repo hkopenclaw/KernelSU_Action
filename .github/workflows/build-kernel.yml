@@ -253,7 +253,7 @@ jobs:
 
       - name: Upload kernel image
         if: env.DRY_RUN != 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ env.KERNEL_IMAGE_NAME }}${{ env.LOCALVERSION }}${{ env.UPLOADNAME }}-${{ env.DEVICE }}-${{ env.BUILD_TIME }}
           path: kernel_workspace/android-kernel/out/arch/${{ env.ARCH }}/boot/${{ env.KERNEL_IMAGE_NAME }}
@@ -261,29 +261,29 @@ jobs:
 
       - name: Upload AnyKernel3
         if: env.DRY_RUN != 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: AnyKernel3${{ env.LOCALVERSION }}${{ env.UPLOADNAME }}-${{ env.DEVICE }}-${{ env.BUILD_TIME }}
           path: kernel_workspace/AnyKernel3*.zip
+          archive: false
           if-no-files-found: error
 
       - name: Upload DTBO image
         if: env.DRY_RUN != 'true' && env.CHECK_DTBO_IS_OK == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dtbo-${{ env.DEVICE }}-${{ env.BUILD_TIME }}
           path: kernel_workspace/android-kernel/out/arch/${{ env.ARCH }}/boot/dtbo.img
 
       - name: Upload boot image
         if: env.DRY_RUN != 'true' && env.MAKE_BOOT_IMAGE_IS_OK == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: boot${{ env.LOCALVERSION }}${{ env.UPLOADNAME }}-${{ env.DEVICE }}-${{ env.BUILD_TIME }}
           path: kernel_workspace/boot.img
 
       - name: Upload build metadata
         if: env.DRY_RUN != 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: meta-${{ env.DEVICE }}-${{ env.BUILD_TIME }}
           path: kernel_workspace/meta/*
@@ -291,7 +291,7 @@ jobs:
 
       - name: Upload failure diagnostics
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: diagnostics-${{ env.DEVICE || 'unknown' }}-${{ github.run_id }}
           path: |
@@ -319,7 +319,7 @@ jobs:
       contents: write
     steps:
       - name: Download artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: artifacts
           merge-multiple: false
@@ -328,7 +328,7 @@ jobs:
         run: |
           mkdir -p release
           shopt -s nullglob
-          cp artifacts/AnyKernel3*/*.zip release/
+          cp artifacts/AnyKernel3*.zip release/
           for f in artifacts/*/Image* artifacts/*/zImage* artifacts/*/bzImage artifacts/*/vmlinux artifacts/*/boot.img artifacts/*/dtbo.img artifacts/meta-*/SHA256SUMS artifacts/meta-*/build-manifest.json artifacts/meta-*/defconfig.diff; do
             [ -f "$f" ] && cp "$f" release/
           done
