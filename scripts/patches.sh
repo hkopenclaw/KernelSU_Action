@@ -256,7 +256,7 @@ PY
 			# sus_su is the legacy in-kernel su backend, superseded by the
 			# manager; overlayfs hiding conflicts with magic mount. Both are
 			# off in the reference builds.
-			KSU_SUSFS_SUS_SU | KSU_SUSFS_SUS_OVERLAYFS)
+			KSU_SUSFS_SUS_SU | KSU_SUSFS_SUS_OVERLAYFS | KSU_SUSFS_HAS_MAGIC_MOUNT)
 				kconf_disable "$defconfig" "CONFIG_${s}" ;;
 			KSU_SUSFS_ENABLE_LOG)
 				if is_true "${SUSFS_DISABLE_LOG:-false}"; then
