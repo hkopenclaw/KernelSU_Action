@@ -255,8 +255,11 @@ PY
 		case "$s" in
 			# sus_su is the legacy in-kernel su backend, superseded by the
 			# manager; overlayfs hiding conflicts with magic mount. Both are
-			# off in the reference builds.
-			KSU_SUSFS_SUS_SU | KSU_SUSFS_SUS_OVERLAYFS)
+			# off in the reference builds. HAS_MAGIC_MOUNT must stay off too:
+			# KernelSU-Next legacy mounts via metamodule, not magic mount,
+			# and this auto-enable loop would otherwise defeat its
+			# deliberate Kconfig default n.
+			KSU_SUSFS_SUS_SU | KSU_SUSFS_SUS_OVERLAYFS | KSU_SUSFS_HAS_MAGIC_MOUNT)
 				kconf_disable "$defconfig" "CONFIG_${s}" ;;
 			KSU_SUSFS_ENABLE_LOG)
 				if is_true "${SUSFS_DISABLE_LOG:-false}"; then
@@ -338,7 +341,7 @@ int path_umount(struct path *path, int flags)
 
 	/* we mustn't call path_put() as that would clear mnt_expiry_mark */
 	dput(path->dentry);
-	mntput_noexpire(mnt);
+	mntput_no_expire(mnt);;
 	return ret;
 }
 

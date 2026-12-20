@@ -235,6 +235,9 @@ diff -ruN legacy-all/kernel/feature/kernel_umount.c legacy-work/kernel/feature/k
 +{
 +	(void)check_mnt;
 +	(void)uid;
++/* fs/susfs.c (50 patch) calls this name; legacy try_umount is static. */
++void ksu_try_umount(const char *mnt, int flags)
++{
 +	try_umount(mnt, flags);
 +}
 +#endif

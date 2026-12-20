@@ -1,0 +1,51 @@
+--- a/drivers/kernelsu/compat/kernel_compat.h
++++ b/drivers/kernelsu/compat/kernel_compat.h
+@@ -101,4 +101,17 @@
+ #endif
+ #endif
+ 
++/*
++ * kernel_read()/kernel_write() changed signature in 4.14. Call sites in
++ * this tree use the new form; route them to the compat wrappers on
++ * older kernels (e.g. 4.4), where the direct call compiles only as a
++ * warning and reads/writes garbage at runtime.
++ */
++#if LINUX_VERSION_CODE < KERNEL_VERSION(4, 14, 0)
++#define kernel_read(file, buf, count, pos) \
++	ksu_kernel_read_compat(file, buf, count, pos)
++#define kernel_write(file, buf, count, pos) \
++	ksu_kernel_write_compat(file, buf, count, pos)
++#endif
++
+ #endif // #ifndef __KSU_H_KERNEL_COMPAT
+--- a/drivers/kernelsu/compat/kernel_compat.c
++++ b/drivers/kernelsu/compat/kernel_compat.c
+@@ -7,6 +7,10 @@
+ #include <linux/fdtable.h>
+ #include "klog.h" // IWYU pragma: keep
+ #include "kernel_compat.h"
++
++/* The compat wrappers below must call the real kernel_read/write. */
++#undef kernel_read
++#undef kernel_write
+ 
+ struct file *ksu_filp_open_compat(const char *filename, int flags, umode_t mode)
+ {
+--- a/drivers/kernelsu/manager/throne_tracker.c
++++ b/drivers/kernelsu/manager/throne_tracker.c
+@@ -1,4 +1,5 @@
+ #include "ksu.h"
++#include "compat/kernel_compat.h"
+ #include "linux/cred.h"
+ #include "linux/namei.h"
+ #include "util.h"
+--- a/drivers/kernelsu/preinit/preinit.c
++++ b/drivers/kernelsu/preinit/preinit.c
+@@ -11,6 +11,7 @@
+ 
+ #include "klog.h" // IWYU pragma: keep
+ #include "util.h"
++#include "compat/kernel_compat.h"
+ #include "preinit/preinit.h"
+ #include "hook/syscall_table_hook.h"
+ #include "infra/symbol_resolver.h"
